@@ -48,15 +48,28 @@ Before setting up the integration:
 
 {% include integrations/config_flow.md %}
 
-{% note %}
-Devices with a direct network connection must be discovered before setup; entering an IP address is not supported. The manual configuration path opens a selector for adding a child to an existing parent. It does not set up an undiscovered network device.
-{% endnote %}
+For a device connected directly to your network, use Zeroconf discovery or choose **Add a device by IP address** from the setup menu. To add a child through an existing parent, choose **Add a child device**.
 
 Under **Discovered**, find the Zentraly device with your device ID and select **Configure**. Enter the device password from the **About device** section in the Zentraly app and submit the form. Home Assistant verifies the connection and password before adding the device.
 
 {% configuration_basic %}
 Password:
-  description: "The device password shown in the Zentraly app. This is not your Zentraly account password."
+  description: "The 6-character device password shown in the Zentraly app. It contains letters and digits only; letters are converted to uppercase. This is not your Zentraly account password."
+{% endconfiguration_basic %}
+
+### Adding a device by IP address
+
+Choose **Add a device by IP address**, then enter the device's IPv4 address, device ID, and device password. The integration connects on port 80 and validates the password and MAC address before creating the entry. An already configured device ID or MAC address cannot be added again. A pending discovery does not prevent manual setup.
+
+Only supported direct-network models can be added this way. Child-only models must be added through a parent. Hostnames, URLs, and IPv6 addresses are not supported in this form. Matching Zeroconf announcements can subsequently update the connection address. You can change the address of an installed parent or direct-network device through **Reconfigure**.
+
+{% configuration_basic %}
+Host:
+  description: "The device's IPv4 address on your local network."
+Device ID:
+  description: "The device ID shown in the Zentraly app, including its model prefix."
+Password:
+  description: "The 6-character device password shown in the Zentraly app, containing letters and digits only. Letters are converted to uppercase. This is not your Zentraly account password."
 {% endconfiguration_basic %}
 
 ### Adding a child device
@@ -64,7 +77,7 @@ Password:
 Configure the parent first. ZTTIN supports one ZTBIN child. ZTHZB, ZTHG2, and ZTAAK support ZTTWZ, ZTTZB, ZTBZB, ZTAAI, ZTBZH, ZTEIE, and ZTMWZ, without a child-count limit imposed by the integration. The child must be reachable through the selected parent.
 
 1. Go to {% my integrations title="**Settings** > **Devices & services**" %} and add **Zentraly**. If prompted, choose **Configure another instance of Zentraly**.
-2. In **Add Zentraly child device**, select the parent.
+2. Choose **Add a child device**, then select the parent.
 3. Enter the child device ID and MAC address.
 4. Submit the form. Home Assistant validates the child through the parent and adds it to the existing integration entry.
 5. Optionally edit the device name and area, then select **Finish**. Closing this optional form keeps the added child and discards unsaved name and area changes.
@@ -84,6 +97,16 @@ MAC address:
   description: "The MAC address of the child, not the parent."
 {% endconfiguration_basic %}
 
+### Changing the device IP address
+
+1. Go to {% my integrations title="**Settings** > **Devices & services**" %} and open **Zentraly**.
+2. Open the menu for the configured parent or direct-network device and select **Reconfigure**.
+3. Enter its new IPv4 address and submit the form.
+
+Home Assistant uses the stored device password and connects on port 80. It checks that the responding MAC address matches the configured device before saving the new address and reloading the connection. An invalid address, connection failure, rejected password, or different MAC leaves the previous configuration unchanged.
+
+The device ID, MAC address, child devices, entity identities, names, and assigned areas are retained. Children continue using their parent's connection and do not have separate IP settings. Matching Zeroconf announcements can still update the connection address afterward. The port is fixed and cannot be edited in this form.
+
 ### Updating the password
 
 If authentication fails after the device password changes, Home Assistant requests reauthentication. Enter the current device password from the Zentraly app. The integration retains the configured device and child devices and reconnects using the updated password.
@@ -92,22 +115,22 @@ If authentication fails after the device password changes, Home Assistant reques
 
 | Model | Device | Setup | Channels |
 | --- | --- | --- | --- |
-| ZTTIN | Wireless Wi-Fi thermostat | Zeroconf; supports one ZTBIN child | 1 |
+| ZTTIN | Wireless Wi-Fi thermostat | Zeroconf or manual IP; supports one ZTBIN child | 1 |
 | ZTBIN | Wireless boiler device | Child of ZTTIN | 1 |
-| ZTTWZ | Zentraly Home Wi-Fi thermostat | Zeroconf or child of a gateway | 1 |
-| ZTMWZ | Zentraly Home mini Wi-Fi thermostat | Zeroconf or child of a gateway | 1 |
+| ZTTWZ | Zentraly Home Wi-Fi thermostat | Zeroconf, manual IP, or child of a gateway | 1 |
+| ZTMWZ | Zentraly Home mini Wi-Fi thermostat | Zeroconf, manual IP, or child of a gateway | 1 |
 | ZTTZB | Zentraly Home thermostat | Child of a gateway | 1 |
 | ZTAAI | Zentraly Home mini thermostat | Child of a gateway | 1 |
-| ZTREA | Electric radiator | Zeroconf | 1 |
-| ZTEIM | Zentraly mini smart plug | Zeroconf | 1 |
-| ZTEIE | Zentraly Home Kinetic Wi-Fi smart plug | Zeroconf or child of a gateway | 1 |
-| ZTIKS | Kinetic Wi-Fi switch | Zeroconf | 1 |
-| ZTIKD | Dual Kinetic Wi-Fi switch | Zeroconf | 2 |
+| ZTREA | Electric radiator | Zeroconf or manual IP | 1 |
+| ZTEIM | Zentraly mini smart plug | Zeroconf or manual IP | 1 |
+| ZTEIE | Zentraly Home Kinetic Wi-Fi smart plug | Zeroconf, manual IP, or child of a gateway | 1 |
+| ZTIKS | Kinetic Wi-Fi switch | Zeroconf or manual IP | 1 |
+| ZTIKD | Dual Kinetic Wi-Fi switch | Zeroconf or manual IP | 2 |
 | ZTBZB | Zentraly Home boiler module | Child of a gateway | 1 |
 | ZTBZH | Zentraly Home mini boiler module | Child of a gateway | 1 |
-| ZTHZB | Zentraly Home gateway | Zeroconf; supports seven child models | — |
-| ZTHG2 | Zentraly Home Plus gateway | Zeroconf; supports seven child models | — |
-| ZTAAK | Zentraly Home Light gateway | Zeroconf; supports seven child models | — |
+| ZTHZB | Zentraly Home gateway | Zeroconf or manual IP; supports seven child models | — |
+| ZTHG2 | Zentraly Home Plus gateway | Zeroconf or manual IP; supports seven child models | — |
+| ZTAAK | Zentraly Home Light gateway | Zeroconf or manual IP; supports seven child models | — |
 
 In this table, a gateway is ZTHZB, ZTHG2, or ZTAAK. Other parent-child combinations are not supported. Each ZTIKD channel has independent controls. Gateways provide configuration controls and a reset button; they do not require a primary control entity.
 
@@ -236,9 +259,11 @@ automation: |
 
 Zentraly receives state reports over a local WebSocket connection. Reports update the fields they contain without clearing unrelated fields.
 
-For eleven models, the integration also reads entity state every five minutes as a synchronization fallback. Periodic state reads are disabled for ZTTZB, ZTAAI, ZTHZB, ZTHG2, and ZTAAK. Home Assistant manages polling and respects the integration entry's setting to disable polling. Initial reads, reads after reconnection, explicit reads, reads following actions, writes, reports, and the gateway connection keepalive remain available. Each child uses its own model's policy, independently of its parent. ZTBIN RSSI is updated only through reports.
+For eleven models, a Home Assistant coordinator reads entity state every five minutes as a synchronization fallback. Each physical device has an independent coordinator, and its channels retain separate state. Partial reports do not postpone these reads. Periodic state reads are disabled for ZTTZB, ZTAAI, ZTHZB, ZTHG2, and ZTAAK. Home Assistant manages polling and respects the integration entry's setting to disable polling. Initial reads, reads after reconnection, explicit reads, reads following actions, writes, reports, and the gateway connection keepalive remain available. Each child uses its own model's policy, independently of its parent. ZTBIN RSSI is updated only through reports.
 
 A parent and its children share a connection. Updates are routed to the corresponding device and endpoint, including each ZTIKD channel. If the parent connection is lost, its devices become unavailable while the integration reconnects. A child that stops responding can become unavailable without affecting a responding sibling or parent.
+
+The integration waits for the network connection and reads initial state before loading entities. A failed individual reading retains its previous value while independent readings finish; an explicit unavailable value clears the corresponding field. A confirmed MAC identity mismatch stops setup instead of retrying against an unexpected device. Rediscovery of the original device at a changed address can recover that entry.
 
 Firmware and hardware versions are read when a device loads and after reconnection. Each supported device, including child devices and gateways, provides a diagnostic **Refresh device information** button to read these versions manually. There is no periodic version check. An incomplete manual reading identifies whether firmware, hardware, or both could not be read, preserves known values, and saves any version received. Failed automatic readings do not prevent device setup or reconnection. The **Home Assistant Core Integration: Update entity** action refreshes entity state, not versions. Discovery of a changed IP address or port reloads the configured connection.
 
